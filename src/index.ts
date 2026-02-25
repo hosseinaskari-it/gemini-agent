@@ -1,55 +1,22 @@
-import "dotenv/config";
-import { generateText, type ModelMessage } from "ai";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { tools } from "./tools/index.js";
+// مسیر فایل: src/index.ts
 
-const googleProxy = createGoogleGenerativeAI({
-  apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
-  baseURL: "https://xqyoldhkoutetvajlmtm.supabase.co/functions/v1/gemini-proxy/v1beta",
-});
+import { runAgent } from "./run.js";
 
 async function main() {
-  console.log("🚀 Agent Starting...");
-  
-  const messages: ModelMessage[] = [
-    { role: "user", content: "Hello! Can you tell me exactly what time it is right now and what day it is?" }
-    //{ role: "user", content: "Hello! Can you explain what an AI agent is in one simple sentence?" }
-  ];
+  console.log("🚀 Starting the Autonomous Agent Loop...\n");
 
-  try {
-    console.log("🧠 Step 1: Agent is thinking...");
-    const step1 = await generateText({
-      model: googleProxy("gemini-2.5-flash"),
-      tools: tools,
-      messages: messages, 
-    });
-
-   
-    if (step1.toolResults && step1.toolResults.length > 0) {
-      console.log(`✅ Tool Executed Successfully! Result sent back to Agent.`);
-
-     
-      messages.push(...step1.response.messages);
-
-      console.log("🧠 Step 2: Agent is analyzing the tool result...");
-      
-     
-      const step2 = await generateText({
-        model: googleProxy("gemini-2.5-flash"),
-        tools: tools,
-        messages: messages,
-      });
-
-  
-      console.log("\n🤖 Agent:", step2.text);
-    } else {
-      
-      console.log("\n🤖 Agent:", step1.text);
+  // ما از ایجنت سوالی می‌پرسیم که مجبور شود از حلقه مکالمه و ابزار استفاده کند
+  await runAgent(
+    "Hello! Please tell me exactly what time it is right now?", 
+    [], // تاریخچه مکالمه (فعلاً خالی)
+    {
+      // این کالبک‌ها دقیقاً همان چیزی است که کاربر در صفحه نمایش (یا ترمینال) می‌بیند
+      onToken: (text) => process.stdout.write(text), 
+      onToolCallStart: (name, args) => console.log(`\n\n🤔 [Agent Thinking]: I need to use the '${name}' tool...`),
+      onToolCallEnd: (name, result) => console.log(`\n✅ [Tool Finished]: '${name}' returned data. Going back to Agent... \n🤖 Agent:`),
+      onComplete: () => console.log("\n\n🎉 [System]: Task Completely Finished! Agent exited the loop.")
     }
-
-  } catch (error) {
-    console.error("\n❌ Error:", error);
-  }
+  );
 }
 
 main();
