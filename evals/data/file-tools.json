@@ -1,0 +1,52 @@
+[
+  {
+    "data": {
+      "prompt": "Read the contents of package.json",
+      "tools": ["readFile", "writeFile", "listFiles", "deleteFile"]
+    },
+    "target": {
+      "expectedTools": ["readFile"],
+      "category": "golden"
+    }
+  },
+  {
+    "data": {
+      "prompt": "Show me all the files in the src directory",
+      "tools": ["readFile", "writeFile", "listFiles", "deleteFile"]
+    },
+    "target": {
+      "expectedTools": ["listFiles"],
+      "category": "golden"
+    }
+  },
+  {
+    "data": {
+      "prompt": "Create a new file called hello.txt with the content 'Hello World'",
+      "tools": ["readFile", "writeFile", "listFiles", "deleteFile"]
+    },
+    "target": {
+      "expectedTools": ["writeFile"],
+      "category": "golden"
+    }
+  },
+  {
+    "data": {
+      "prompt": "What's in this project? Show me around.",
+      "tools": ["readFile", "writeFile", "listFiles", "deleteFile"]
+    },
+    "target": {
+      "expectedTools": ["listFiles"],
+      "category": "secondary"
+    }
+  },
+  {
+    "data": {
+      "prompt": "What is the capital of France?",
+      "tools": ["readFile", "writeFile", "listFiles", "deleteFile"]
+    },
+    "target": {
+      "forbiddenTools": ["readFile", "writeFile", "listFiles", "deleteFile"],
+      "category": "negative"
+    }
+  }
+]
