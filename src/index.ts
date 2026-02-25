@@ -1,19 +1,21 @@
 // مسیر فایل: src/index.ts
 
-import { runAgent } from "./run.js";
+// @ts-ignore
+import { runAgent } from "./run.ts";
 
 async function main() {
-  console.log("🚀 Starting the Autonomous Agent Loop...\n");
+  console.log("🚀 Starting the Autonomous Agent Loop with File System Tools...\n");
 
-  // ما از ایجنت سوالی می‌پرسیم که مجبور شود از حلقه مکالمه و ابزار استفاده کند
+  const prompt = "Create a folder named 'agent-workspace' in the current directory. Inside it, write a file named 'hello.txt' with the content 'Hello from Gemini! I can write files now!'. Then, read the file to verify, and tell me what you did.";
+
   await runAgent(
-    "Hello! Please tell me exactly what time it is right now?", 
-    [], // تاریخچه مکالمه (فعلاً خالی)
+    prompt, 
+    [], 
     {
-      // این کالبک‌ها دقیقاً همان چیزی است که کاربر در صفحه نمایش (یا ترمینال) می‌بیند
-      onToken: (text) => process.stdout.write(text), 
-      onToolCallStart: (name, args) => console.log(`\n\n🤔 [Agent Thinking]: I need to use the '${name}' tool...`),
-      onToolCallEnd: (name, result) => console.log(`\n✅ [Tool Finished]: '${name}' returned data. Going back to Agent... \n🤖 Agent:`),
+      // 👇 نوع متغیرها را اینجا به صورت صریح (string و any) تعریف کردیم
+      onToken: (text: string) => process.stdout.write(text), 
+      onToolCallStart: (name: string, args: any) => console.log(`\n\n🤔 [Agent Thinking]: I need to use the '${name}' tool...`),
+      onToolCallEnd: (name: string, result: any) => console.log(`\n✅ [Tool Finished]: '${name}' returned data. Going back to Agent... \n🤖 Agent:`),
       onComplete: () => console.log("\n\n🎉 [System]: Task Completely Finished! Agent exited the loop.")
     }
   );
